@@ -1,6 +1,7 @@
 ﻿#Requires AutoHotkey v2.0
 ; ---------------------------------------------------------------------------
 ;  Reprise - hotkeys
+;    (left Ctrl + left Alt only)
 ;    Ctrl+Alt+B  = Backup  (copy to Backups, keep the original)
 ;    Ctrl+Alt+M  = Archive (move: copy + delete the original after verification)
 ;    Ctrl+Alt+R  = Restore (put selected items back from a Backups folder)
@@ -44,11 +45,19 @@ TrayNotify(wParam, lParam, *) {
 
 ; Only in Explorer windows — elsewhere the keys pass through untouched, so
 ; Ctrl+Alt+M etc. keep working in Word and other programs.
-#HotIf WinActive("ahk_class CabinetWClass") || WinActive("ahk_class ExploreWClass")
-^!b::RunTool(BackupPath, "",      T("doneBackup"))
-^!m::RunTool(BackupPath, " -Move", T("doneArchive"))
-^!r::RunTool(RestorePath, "",      T("doneRestore"))
+; Only the LEFT Ctrl and Alt. A right Ctrl that another program injects
+; (CapsLock as a modifier in DalSegno/Sostenuto) or whose release Glissando
+; lost in a handover between the PCs counted as held, and a plain Alt+M in
+; Explorer started an archive (2026-12-08). AltGr (LCtrl+RAlt) does not count
+; either, so typing µ in a file name does not archive. Not "physically held":
+; keys typed from the other PC through Glissando are injected and must work.
+#HotIf IsExplorer() && !GetKeyState("RCtrl") && !GetKeyState("RAlt")
+<^<!b::RunTool(BackupPath, "",      T("doneBackup"))
+<^<!m::RunTool(BackupPath, " -Move", T("doneArchive"))
+<^<!r::RunTool(RestorePath, "",      T("doneRestore"))
 #HotIf
+
+IsExplorer() => WinActive("ahk_class CabinetWClass") || WinActive("ahk_class ExploreWClass")
 
 ; ── Language ────────────────────────────────────────────────────────────────
 ; Same rule as the PowerShell engines (Lang.ps1): Reprise.ini decides, and
