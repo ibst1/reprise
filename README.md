@@ -60,6 +60,8 @@ window and press:
 | **Ctrl+Alt+M** | Archive (move) |
 | **Ctrl+Alt+R** | Restore |
 
+The left Ctrl and Alt keys only: right Ctrl and AltGr never trigger these.
+
 The hotkeys are only active while an Explorer window has focus; in Word and other
 programs the same keys pass through untouched.
 
